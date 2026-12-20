@@ -6,30 +6,30 @@
   "versionCode": 40108,
   "windows": {
     "url": "https://github.com/ibrahimFOH/Stagepulse-Releases/releases/download/v4.1.8/Stagepulse-Ses-Merkezi-Windows-4.1.8.exe",
-    "sha256": "f3bf68343cf48b017c00026b26acea9593ac46f8eb357a6e343d9707d97da090",
+    "sha256": "0c4fc296c11e3c8b8f15829ae168dd0443052fcbba29a5185c7e340a23334ef7",
     "filename": "Stagepulse-Ses-Merkezi-Windows-4.1.8.exe"
   },
   "android": {
     "url": "https://github.com/ibrahimFOH/Stagepulse-Releases/releases/download/v4.1.8/Stagepulse-Ses-Merkezi-Android-4.1.8.apk",
-    "sha256": "989af19be31c57b89c48919bdc0d0110d98e62cefa101648b81124dc0551300b",
+    "sha256": "c990ec84924f6ebc891e8320f8a77ffc1b97f7a223115aef9921c7e17e6cf865",
     "filename": "Stagepulse-Ses-Merkezi-Android-4.1.8.apk"
   },
   "android_aab": {
     "url": "https://github.com/ibrahimFOH/Stagepulse-Releases/releases/download/v4.1.8/Stagepulse-Ses-Merkezi-Android-4.1.8.aab",
-    "sha256": "c38cb375528b3cf22f9d9ef21e72a04b0461ba3b7eaa7b8e52decfd684ff8994",
+    "sha256": "e4eff2e8057c2595d2ef07dbb0cb0535ba0dec70518c79c8ed49acfd17da6c57",
     "filename": "Stagepulse-Ses-Merkezi-Android-4.1.8.aab"
   },
   "store_msix": {
     "url": "https://github.com/ibrahimFOH/Stagepulse-Releases/releases/download/v4.1.8/Stagepulse-Ses-Merkezi-Store-4.1.8.msix",
-    "sha256": "71d93f5b1063689277ba6bd673fa6dc324bf3a00ade4d9d898102101b994a5f4",
+    "sha256": "1dfcee62707de6960dfd1a7ed324a60ad89bd44c8445052bb649db5247915ea2",
     "filename": "Stagepulse-Ses-Merkezi-Store-4.1.8.msix",
     "signing": "microsoft-store"
   },
   "url": "https://github.com/ibrahimFOH/Stagepulse-Releases/releases/download/v4.1.8/Stagepulse-Ses-Merkezi-Windows-4.1.8.exe",
-  "sha256": "f3bf68343cf48b017c00026b26acea9593ac46f8eb357a6e343d9707d97da090",
+  "sha256": "0c4fc296c11e3c8b8f15829ae168dd0443052fcbba29a5185c7e340a23334ef7",
   "filename": "Stagepulse-Ses-Merkezi-Windows-4.1.8.exe",
   "apkUrl": "https://github.com/ibrahimFOH/Stagepulse-Releases/releases/download/v4.1.8/Stagepulse-Ses-Merkezi-Android-4.1.8.apk",
-  "apkSha256": "989af19be31c57b89c48919bdc0d0110d98e62cefa101648b81124dc0551300b",
+  "apkSha256": "c990ec84924f6ebc891e8320f8a77ffc1b97f7a223115aef9921c7e17e6cf865",
   "notes": "Stagepulse Ses Merkezi 4.1.8 kararlı sürümü.",
   "channel": "stable",
   "prerelease": false,
