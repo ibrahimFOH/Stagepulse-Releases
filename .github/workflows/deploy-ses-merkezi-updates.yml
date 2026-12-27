@@ -35,6 +35,7 @@ jobs:
           set -euo pipefail
           test -n "$SUPABASE_ACCESS_TOKEN" || { echo "::error::SUPABASE_ACCESS_TOKEN secret eksik."; exit 1; }
           test -s source/windows/supabase/functions/ses-merkezi-updates/index.ts
+          grep -q 'type Platform = "windows" | "macos" | "android"' source/windows/supabase/functions/ses-merkezi-updates/index.ts
 
       - name: Sabit sürümlü Supabase CLI kur
         shell: bash
@@ -77,4 +78,25 @@ jobs:
           else:
               assert data.get("message"), data
           print("SUPABASE_UPDATE_ENDPOINT_OK")
+          PY
+
+      - name: macOS güncelleme uç noktasını doğrula
+        shell: bash
+        run: |
+          set -euo pipefail
+          URL="https://itasctyjzyewcykozuex.supabase.co/functions/v1/ses-merkezi-updates?platform=macos&channel=stable"
+          curl --retry 3 --retry-all-errors --retry-delay 2 --fail --silent --show-error \
+            --header "Accept: application/json" "$URL" -o macos-update.json
+          python3 - <<'PY'
+          import json, re
+          from pathlib import Path
+          data = json.loads(Path("macos-update.json").read_text(encoding="utf-8"))
+          assert data.get("ok") is True, data
+          if data.get("published") is True:
+              assert data.get("url", "").startswith("https://"), data
+              assert re.fullmatch(r"[a-f0-9]{64}", data.get("sha256", "")), data
+              assert re.fullmatch(r"Stagepulse-Ses-Merkezi-macOS-\\d+\\.\\d+\\.\\d+\\.pkg", data.get("filename", "")), data
+          else:
+              assert data.get("message"), data
+          print("SUPABASE_MACOS_UPDATE_ENDPOINT_OK")
           PY
