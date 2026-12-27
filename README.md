@@ -1,12 +1,20 @@
 bu repo ibrahim kavasoğluna aittir.
 
-## Tek iş akışlı çoklu mağaza yayını
+## Tek iş akışlı Windows, Android ve macOS yayını
 
-Tüm Windows/Android paket üretimi, ortak sürüm doğrulaması, SHA-256 kontrolleri, GitHub Release, `latest.json` ve Android mağaza gönderimleri tek dosyada yürütülür:
+Windows EXE/MSIX, Android APK/AAB ve Intel + Apple Silicon universal macOS PKG paket üretimi, ortak sürüm doğrulaması, SHA-256 kontrolleri, GitHub Release, `latest.json` ve Android mağaza gönderimleri tek dosyada yürütülür:
 
 `.github/workflows/build-publish-ses-merkezi.yml`
 
-Windows EXE/MSIX ve Android APK/AAB derlemeleri paralel çalışır. Dört paket ve manifest doğrulanmadan yayın adımı başlamaz. Yayın tamamlanınca mağaza gönderimleri ayrı matrix görevleri olarak paralel yürütülür. Bir mağazanın incelemesi diğer mağazanın yüklemesini bekletmez.
+Windows EXE/MSIX, Android APK/AAB ve macOS universal PKG üretimleri paralel platform işleri olarak çalışır. Beş teslimat paketi (EXE, Store MSIX, APK, AAB, universal PKG) ve manifest doğrulanmadan yayın adımı başlamaz. Yayın tamamlanınca mağaza gönderimleri ayrı matrix görevleri olarak paralel yürütülür. Bir mağazanın incelemesi diğer mağazanın yüklemesini bekletmez.
+
+### macOS dağıtımı
+
+- Intel (x86_64) ve Apple Silicon (arm64) uygulama paketleri ayrı macOS runner'larında derlenir.
+- Her iki uygulama paketi tek bir universal PKG içinde birleştirilir.
+- Universal PKG ve SHA-256 özeti GitHub Release'e eklenir.
+- `latest.json` içindeki `macos` nesnesi sürüm, dosya adı, indirme URL'si ve SHA-256 değerini taşır. macOS güncelleme uç noktası bu kaydı doğrular.
+- Bu iş akışı Developer ID imzası ve Apple notarization gerçekleştirmez. macOS Gatekeeper uyarısı görülebilir; bu nedenle paket imzalı/notarize edilmiş dağıtım olarak tanıtılmamalıdır.
 
 ### Desteklenen mağazalar
 
@@ -39,8 +47,9 @@ GitHub `Stagepulse-Releases` deposunda Settings → Secrets and variables → Ac
 - Xiaomi: `XIAOMI_USERNAME`, `XIAOMI_API_PASSWORD`, `XIAOMI_RSA_PUBLIC_KEY`. Buradaki API parolası Xiaomi'nin API için ürettiği anahtardır; hesap giriş parolası kullanılmamalıdır.
 - vivo: `VIVO_ACCESS_KEY`, `VIVO_ACCESS_SECRET`. Publishing API yetkisi vivo geliştirici hesabında açılmış olmalıdır.
 - Private kaynak erişimi: `SOURCE_REPO_READ_TOKEN`. Fine-grained token, yalnızca `Stagepulse-Ses-Merkezi` için `Contents: Read` yetkisi taşımalıdır.
+- Supabase updater dağıtımı: `SUPABASE_ACCESS_TOKEN`. Kararlı yayın öncesinde `ses-merkezi-updates` Edge Function'ını aynı sabit kaynak commit'inden dağıtmak için kullanılır; yalnızca GitHub Actions secret olarak saklanmalı, loglara veya kaynak dosyalara yazılmamalıdır.
 
-Kaynak repo `Stagepulse-Ses-Merkezi` Private yapıldığında bu salt-okunur token ile checkout devam eder. Kaynak depodaki `RELEASE_REPO_DISPATCH_TOKEN` ise yalnızca `Stagepulse-Releases` deposuna `repository_dispatch` gönderme yetkisi taşımalıdır. Token'lar workflow dosyalarına yazılmaz.
+Kaynak repo `Stagepulse-Ses-Merkezi` Private yapıldığında bu salt-okunur token ile checkout devam eder. Release iş akışı, platform paketlerini yayımlamadan önce macOS destekli güncelleme Edge Function'ını dağıtır; 4.1.8 manifestinde macOS kaydı yoksa Windows/Android güncellemeleri çalışmaya devam eder ve macOS uç noktası yayımlanmış paket bulunmadığını bildirir. Kaynak depodaki `RELEASE_REPO_DISPATCH_TOKEN` ise yalnızca `Stagepulse-Releases` deposuna `repository_dispatch` gönderme yetkisi taşımalıdır. Token'lar workflow dosyalarına yazılmaz.
 
 ### Güncelleme bildirimi
 
@@ -53,5 +62,5 @@ Kararlı sürüm yayımlandığında `latest.json` ve Supabase güncelleme servi
 - Windows kullanıcılarına doğrudan yalnızca kurulum EXE'si dağıtılır.
 - MSIX yalnızca Microsoft Store'a gönderilecek paket olarak üretilir; kullanıcıya doğrudan indirme paketi olarak sunulmaz.
 - Microsoft Store gönderim paketi Store kimliği ve Publisher değeriyle doğrulanır. Store paketi için Stagepulse PFX kod imzalama secret'ı gerekmez; Store imzalama süreci mağaza tarafında yürütülür.
-- `latest.json` doğrudan Windows güncellemesi için EXE bağlantısını sunar; MSIX indirme bağlantısı içermez.
+- `latest.json` Windows istemcisine `windows.url` üzerinden EXE bağlantısını sunar. `store_msix.url` yalnızca Microsoft Store'a gönderim paketi içindir; normal Windows güncelleme akışı bu kaydı indirme paketi olarak kullanmaz.
 - `MSIX_SIGNING_PFX_BASE64` ve `MSIX_SIGNING_PFX_PASSWORD` secret'ları bu yayın akışı için gerekli değildir.
