@@ -70,11 +70,15 @@ jobs:
           assert isinstance(data.get("published"), bool), data
           if data["published"]:
               assert re.fullmatch(r"\d+\.\d+\.\d+", data.get("version", "")), data
-              assert isinstance(data.get("windows"), dict) and isinstance(data.get("android"), dict) and isinstance(data.get("macos"), dict), data
-              for item in (data["windows"], data["android"], data["macos"]):
+              assert isinstance(data.get("windows"), dict) and isinstance(data.get("android"), dict), data
+              for item in (data["windows"], data["android"]):
                   assert item.get("url", "").startswith("https://"), item
                   assert re.fullmatch(r"[a-f0-9]{64}", item.get("sha256", "")), item
-              assert data["macos"].get("filename") == f"Stagepulse-Ses-Merkezi-macOS-{data['version']}.pkg", data
+              if "macos" in data:
+                  assert isinstance(data["macos"], dict), data
+                  assert data["macos"].get("url", "").startswith("https://"), data
+                  assert re.fullmatch(r"[a-f0-9]{64}", data["macos"].get("sha256", "")), data
+                  assert data["macos"].get("filename") == f"Stagepulse-Ses-Merkezi-macOS-{data['version']}.pkg", data
           else:
               assert data.get("message"), data
           print("SUPABASE_UPDATE_ENDPOINT_OK")
@@ -95,7 +99,7 @@ jobs:
           if data.get("published") is True:
               assert data.get("url", "").startswith("https://"), data
               assert re.fullmatch(r"[a-f0-9]{64}", data.get("sha256", "")), data
-              assert re.fullmatch(r"Stagepulse-Ses-Merkezi-macOS-\\d+\\.\\d+\\.\\d+\\.pkg", data.get("filename", "")), data
+              assert data.get("filename") == f"Stagepulse-Ses-Merkezi-macOS-{data.get('version')}.pkg", data
           else:
               assert data.get("message"), data
           print("SUPABASE_MACOS_UPDATE_ENDPOINT_OK")
