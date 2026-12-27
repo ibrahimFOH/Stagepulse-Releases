@@ -421,7 +421,7 @@ jobs:
           import re
           from pathlib import Path
           text = Path("source/windows/Merkez.py").read_text(encoding="utf-8")
-          match = re.search(r'^APP_VERSION\\s*=\\s*"([0-9]+\\.[0-9]+\\.[0-9]+)"', text, re.M)
+          match = re.search(r'^APP_VERSION\s*=\s*"([0-9]+\.[0-9]+\.[0-9]+)"', text, re.M)
           if not match:
               raise SystemExit("macOS kaynak sürümü bulunamadı.")
           print(match.group(1))
@@ -502,7 +502,7 @@ jobs:
           import re
           from pathlib import Path
           text = Path("source/windows/Merkez.py").read_text(encoding="utf-8")
-          match = re.search(r'^APP_VERSION\\s*=\\s*"([0-9]+\\.[0-9]+\\.[0-9]+)"', text, re.M)
+          match = re.search(r'^APP_VERSION\s*=\s*"([0-9]+\.[0-9]+\.[0-9]+)"', text, re.M)
           if not match:
               raise SystemExit("macOS kaynak sürümü bulunamadı.")
           print(match.group(1))
@@ -531,7 +531,7 @@ jobs:
           test -s "$SOURCE"
           cp "$SOURCE" "release-assets/$NAME"
           HASH="$(sha256sum "release-assets/$NAME" | awk '{print $1}')"
-          printf '%s  %s\\n' "$HASH" "$NAME" > "release-assets/$NAME.sha256"
+          printf '%s  %s\n' "$HASH" "$NAME" > "release-assets/$NAME.sha256"
           test "$(stat -c%s "release-assets/$NAME")" -gt 1000000
           echo "macOS universal PKG SHA-256: $HASH"
 
