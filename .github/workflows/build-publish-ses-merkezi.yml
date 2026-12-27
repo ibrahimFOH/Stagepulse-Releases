@@ -567,31 +567,6 @@ jobs:
           path: updater-source
           persist-credentials: false
 
-      - name: Supabase CLI kur
-        shell: bash
-        run: |
-          set -euo pipefail
-          npm install --global supabase@2.81.3
-          supabase --version
-
-      - name: Windows, Android ve macOS updater fonksiyonunu dağıt
-        working-directory: updater-source/windows
-        shell: bash
-        env:
-          SUPABASE_ACCESS_TOKEN: ${{ secrets.SUPABASE_ACCESS_TOKEN }}
-        run: |
-          set -euo pipefail
-          test -n "${SUPABASE_ACCESS_TOKEN:-}" || {
-            echo "::error::SUPABASE_ACCESS_TOKEN secret eksik; updater fonksiyonu güncellenmeden Release yayımlanamaz."
-            exit 1
-          }
-          test -s supabase/functions/ses-merkezi-updates/index.ts
-          grep -q 'type Platform = "windows" | "macos" | "android"' supabase/functions/ses-merkezi-updates/index.ts
-          supabase functions deploy ses-merkezi-updates \
-            --project-ref itasctyjzyewcykozuex \
-            --no-verify-jwt \
-            --use-api
-
       - name: Üç platformun kaynak sürümlerinin aynı olduğunu doğrula
         shell: bash
         env:
@@ -690,6 +665,31 @@ jobs:
           Path("latest.json").write_text(json.dumps(manifest,ensure_ascii=False,indent=2)+"\n",encoding="utf-8")
           print("LATEST_MANIFEST_OK",version,code)
           PY
+
+      - name: Supabase CLI kur
+        shell: bash
+        run: |
+          set -euo pipefail
+          npm install --global supabase@2.81.3
+          supabase --version
+
+      - name: Windows, Android ve macOS updater fonksiyonunu dağıt
+        working-directory: updater-source/windows
+        shell: bash
+        env:
+          SUPABASE_ACCESS_TOKEN: ${{ secrets.SUPABASE_ACCESS_TOKEN }}
+        run: |
+          set -euo pipefail
+          test -n "${SUPABASE_ACCESS_TOKEN:-}" || {
+            echo "::error::SUPABASE_ACCESS_TOKEN secret eksik; updater fonksiyonu güncellenmeden Release yayımlanamaz."
+            exit 1
+          }
+          test -s supabase/functions/ses-merkezi-updates/index.ts
+          grep -q 'type Platform = "windows" | "macos" | "android"' supabase/functions/ses-merkezi-updates/index.ts
+          supabase functions deploy ses-merkezi-updates \
+            --project-ref itasctyjzyewcykozuex \
+            --no-verify-jwt \
+            --use-api
 
       - name: Taslak Release varlıklarını yükle ve kararlı sürümü yayımla
         shell: bash
