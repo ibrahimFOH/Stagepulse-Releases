@@ -440,6 +440,13 @@ jobs:
           python -m pip install --upgrade pip
           python -m pip install -r source/windows/requirements-macos.txt
 
+      - name: Python kaynaklarını derle ve regresyon testlerini çalıştır
+        shell: bash
+        run: |
+          set -euo pipefail
+          python -m compileall -q source/windows
+          python -m pytest source/windows/tests -q
+
       - name: Intel veya Apple Silicon uygulamasını derle
         working-directory: source/windows
         run: bash macos/build_app.sh "${{ matrix.arch }}"
@@ -582,7 +589,7 @@ jobs:
           name: release-macos
           path: release-assets
 
-      - name: Windows EXE, Store MSIX ve Android paketlerinin SHA-256 özetini yeniden doğrula
+      - name: Windows, Android ve macOS paketlerinin SHA-256 özetini yeniden doğrula
         shell: bash
         env:
           RELEASE_VERSION: ${{ needs.build-windows.outputs.release_version }}
