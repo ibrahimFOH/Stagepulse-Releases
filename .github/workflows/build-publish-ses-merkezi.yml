@@ -537,9 +537,9 @@ jobs:
           SOURCE="source/windows/dist/$NAME"
           test -s "$SOURCE"
           cp "$SOURCE" "release-assets/$NAME"
-          HASH="$(sha256sum "release-assets/$NAME" | awk '{print $1}')"
+          HASH="$(shasum -a 256 "release-assets/$NAME" | awk '{print $1}')"
           printf '%s  %s\n' "$HASH" "$NAME" > "release-assets/$NAME.sha256"
-          test "$(stat -c%s "release-assets/$NAME")" -gt 1000000
+          test "$(wc -c < "release-assets/$NAME")" -gt 1000000
           echo "macOS universal PKG SHA-256: $HASH"
 
       - name: macOS universal dağıtım dosyalarını sakla
