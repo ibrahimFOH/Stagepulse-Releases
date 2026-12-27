@@ -684,7 +684,10 @@ jobs:
             echo "::error::SUPABASE_ACCESS_TOKEN secret eksik; updater fonksiyonu güncellenmeden Release yayımlanamaz."
             exit 1
           }
+          test -s supabase/config.toml
           test -s supabase/functions/ses-merkezi-updates/index.ts
+          grep -q '[functions.ses-merkezi-updates]' supabase/config.toml
+          grep -q 'verify_jwt = false' supabase/config.toml
           grep -q 'type Platform = "windows" | "macos" | "android"' supabase/functions/ses-merkezi-updates/index.ts
           supabase functions deploy ses-merkezi-updates \
             --project-ref itasctyjzyewcykozuex \
