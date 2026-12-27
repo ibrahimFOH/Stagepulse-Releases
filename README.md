@@ -47,8 +47,9 @@ GitHub `Stagepulse-Releases` deposunda Settings → Secrets and variables → Ac
 - Xiaomi: `XIAOMI_USERNAME`, `XIAOMI_API_PASSWORD`, `XIAOMI_RSA_PUBLIC_KEY`. Buradaki API parolası Xiaomi'nin API için ürettiği anahtardır; hesap giriş parolası kullanılmamalıdır.
 - vivo: `VIVO_ACCESS_KEY`, `VIVO_ACCESS_SECRET`. Publishing API yetkisi vivo geliştirici hesabında açılmış olmalıdır.
 - Private kaynak erişimi: `SOURCE_REPO_READ_TOKEN`. Fine-grained token, yalnızca `Stagepulse-Ses-Merkezi` için `Contents: Read` yetkisi taşımalıdır.
+- Supabase updater dağıtımı: `SUPABASE_ACCESS_TOKEN`. Kararlı yayın öncesinde `ses-merkezi-updates` Edge Function'ını aynı sabit kaynak commit'inden dağıtmak için kullanılır; yalnızca GitHub Actions secret olarak saklanmalı, loglara veya kaynak dosyalara yazılmamalıdır.
 
-Kaynak repo `Stagepulse-Ses-Merkezi` Private yapıldığında bu salt-okunur token ile checkout devam eder. Kaynak depodaki `RELEASE_REPO_DISPATCH_TOKEN` ise yalnızca `Stagepulse-Releases` deposuna `repository_dispatch` gönderme yetkisi taşımalıdır. Token'lar workflow dosyalarına yazılmaz.
+Kaynak repo `Stagepulse-Ses-Merkezi` Private yapıldığında bu salt-okunur token ile checkout devam eder. Release iş akışı, platform paketlerini yayımlamadan önce macOS destekli güncelleme Edge Function'ını dağıtır; 4.1.8 manifestinde macOS kaydı yoksa Windows/Android güncellemeleri çalışmaya devam eder ve macOS uç noktası yayımlanmış paket bulunmadığını bildirir. Kaynak depodaki `RELEASE_REPO_DISPATCH_TOKEN` ise yalnızca `Stagepulse-Releases` deposuna `repository_dispatch` gönderme yetkisi taşımalıdır. Token'lar workflow dosyalarına yazılmaz.
 
 ### Güncelleme bildirimi
 
