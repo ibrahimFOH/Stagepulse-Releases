@@ -69,10 +69,11 @@ jobs:
           assert isinstance(data.get("published"), bool), data
           if data["published"]:
               assert re.fullmatch(r"\d+\.\d+\.\d+", data.get("version", "")), data
-              assert isinstance(data.get("windows"), dict) and isinstance(data.get("android"), dict), data
-              for item in (data["windows"], data["android"]):
+              assert isinstance(data.get("windows"), dict) and isinstance(data.get("android"), dict) and isinstance(data.get("macos"), dict), data
+              for item in (data["windows"], data["android"], data["macos"]):
                   assert item.get("url", "").startswith("https://"), item
                   assert re.fullmatch(r"[a-f0-9]{64}", item.get("sha256", "")), item
+              assert data["macos"].get("filename") == f"Stagepulse-Ses-Merkezi-macOS-{data['version']}.pkg", data
           else:
               assert data.get("message"), data
           print("SUPABASE_UPDATE_ENDPOINT_OK")
