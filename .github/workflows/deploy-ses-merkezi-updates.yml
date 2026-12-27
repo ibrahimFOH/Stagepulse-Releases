@@ -34,6 +34,7 @@ jobs:
         run: |
           set -euo pipefail
           test -n "$SUPABASE_ACCESS_TOKEN" || { echo "::error::SUPABASE_ACCESS_TOKEN secret eksik."; exit 1; }
+          test -s source/windows/supabase/config.toml
           test -s source/windows/supabase/functions/ses-merkezi-updates/index.ts
           grep -q 'type Platform = "windows" | "macos" | "android"' source/windows/supabase/functions/ses-merkezi-updates/index.ts
 
@@ -45,6 +46,7 @@ jobs:
           supabase --version
 
       - name: Yalnızca güncelleme fonksiyonunu dağıt
+        working-directory: source/windows
         shell: bash
         env:
           SUPABASE_ACCESS_TOKEN: ${{ secrets.SUPABASE_ACCESS_TOKEN }}
