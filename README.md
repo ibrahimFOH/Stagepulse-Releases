@@ -2,19 +2,20 @@ bu repo ibrahim kavasoğluna aittir.
 
 ## Tek iş akışlı Windows, Android ve macOS yayını
 
-Windows EXE/MSIX, Android APK/AAB ve Intel + Apple Silicon universal macOS PKG paket üretimi, ortak sürüm doğrulaması, SHA-256 kontrolleri, GitHub Release, `latest.json` ve Android mağaza gönderimleri tek dosyada yürütülür:
+Windows EXE/MSIX, Android APK/AAB ve Intel + Apple Silicon universal macOS PKG/DMG paket üretimi, ortak sürüm doğrulaması, SHA-256 kontrolleri, GitHub Release, `latest.json` ve Android mağaza gönderimleri tek dosyada yürütülür:
 
 `.github/workflows/build-publish-ses-merkezi.yml`
 
-Windows EXE/MSIX, Android APK/AAB ve macOS universal PKG üretimleri paralel platform işleri olarak çalışır. Beş teslimat paketi (EXE, Store MSIX, APK, AAB, universal PKG) ve manifest doğrulanmadan yayın adımı başlamaz. Yayın tamamlanınca mağaza gönderimleri ayrı matrix görevleri olarak paralel yürütülür. Bir mağazanın incelemesi diğer mağazanın yüklemesini bekletmez.
+Windows EXE/MSIX, Android APK/AAB ve macOS universal PKG/DMG üretimleri paralel platform işleri olarak çalışır. Altı teslimat paketi (EXE, Store MSIX, APK, AAB, universal PKG ve DMG) ve manifest doğrulanmadan yayın adımı başlamaz. Yayın tamamlanınca mağaza gönderimleri ayrı matrix görevleri olarak paralel yürütülür. Bir mağazanın incelemesi diğer mağazanın yüklemesini bekletmez.
 
 ### macOS dağıtımı
 
 - Intel (x86_64) ve Apple Silicon (arm64) uygulama paketleri ayrı macOS runner'larında derlenir.
-- Her iki uygulama paketi tek bir universal PKG içinde birleştirilir.
-- Universal PKG ve SHA-256 özeti GitHub Release'e eklenir.
-- `latest.json` içindeki `macos` nesnesi sürüm, dosya adı, indirme URL'si ve SHA-256 değerini taşır. macOS güncelleme uç noktası bu kaydı doğrular.
-- Bu iş akışı Developer ID imzası ve Apple notarization gerçekleştirmez. macOS Gatekeeper uyarısı görülebilir; bu nedenle paket imzalı/notarize edilmiş dağıtım olarak tanıtılmamalıdır.
+- Her iki uygulama paketi tek bir universal PKG içinde birleştirilir; bu PKG, kullanıcıya kolay kurulum için DMG içine yerleştirilir.
+- PKG ve DMG için ayrı SHA-256 dosyaları üretilir ve ikisi de GitHub Release'e eklenir.
+- `latest.json` içindeki `macos` nesnesi uygulama içi güncelleme için PKG URL'sini; `macos_dmg` nesnesi doğrudan kullanıcı indirmesi için DMG URL'sini ve SHA-256 değerini taşır.
+- macOS güncelleme uç noktası uygulama içi güncellemede PKG kaydını kullanır; DMG doğrudan Release indirmesidir.
+- Bu iş akışı Developer ID imzası ve Apple notarization gerçekleştirmez. DMG içindeki PKG imzasız/notarize edilmemiştir; macOS Gatekeeper uyarısı görülebilir.
 
 ### Desteklenen mağazalar
 
@@ -49,7 +50,7 @@ GitHub `Stagepulse-Releases` deposunda Settings → Secrets and variables → Ac
 - Private kaynak erişimi: `SOURCE_REPO_READ_TOKEN`. Fine-grained token, yalnızca `Stagepulse-Ses-Merkezi` için `Contents: Read` yetkisi taşımalıdır.
 - Supabase updater dağıtımı: `SUPABASE_ACCESS_TOKEN`. Kararlı yayın öncesinde `ses-merkezi-updates` Edge Function'ını aynı sabit kaynak commit'inden dağıtmak için kullanılır; yalnızca GitHub Actions secret olarak saklanmalı, loglara veya kaynak dosyalara yazılmamalıdır.
 
-Kaynak repo `Stagepulse-Ses-Merkezi` Private yapıldığında bu salt-okunur token ile checkout devam eder. Release iş akışı, platform paketlerini yayımlamadan önce macOS destekli güncelleme Edge Function'ını dağıtır; 4.1.8 manifestinde macOS kaydı yoksa Windows/Android güncellemeleri çalışmaya devam eder ve macOS uç noktası yayımlanmış paket bulunmadığını bildirir. Kaynak depodaki `RELEASE_REPO_DISPATCH_TOKEN` ise yalnızca `Stagepulse-Releases` deposuna `repository_dispatch` gönderme yetkisi taşımalıdır. Token'lar workflow dosyalarına yazılmaz.
+Kaynak repo `Stagepulse-Ses-Merkezi` Private yapıldığında bu salt-okunur token ile checkout devam eder. Release iş akışı, platform paketlerini yayımlamadan önce macOS destekli güncelleme Edge Function'ını dağıtır; Manifestte macOS PKG kaydı yoksa Windows/Android güncellemeleri çalışmaya devam eder ve macOS uç noktası yayımlanmış paket bulunmadığını bildirir. Kaynak depodaki `RELEASE_REPO_DISPATCH_TOKEN` ise yalnızca `Stagepulse-Releases` deposuna `repository_dispatch` gönderme yetkisi taşımalıdır. Token'lar workflow dosyalarına yazılmaz.
 
 ### Güncelleme bildirimi
 
