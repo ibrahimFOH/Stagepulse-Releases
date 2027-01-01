@@ -2,7 +2,7 @@ name: Stagepulse Ses Merkezi kararlı sürümünü oluştur ve yayımla
 # [publish-stable] işaretli workflow commit'i yalnızca doğrulanmış kararlı sürüm yayınını başlatır.
 # [publish-stable] 3.8.9 · Stagepulse-Ses-Merkezi main c7aa457ffcd6e2333d021e233b26cbecb61c173b
 # Sürüm numarası derlenen özel kaynak dalından otomatik okunur.
-# Windows EXE/MSIX, Android APK/AAB, universal macOS PKG ve latest.json aynı kararlı sürümden üretilir.
+# Windows EXE/MSIX, Android APK/AAB, universal macOS PKG/DMG ve latest.json aynı kararlı sürümden üretilir.
 run-name: Stagepulse Ses Merkezi ${{ github.event.client_payload.release_version || github.event.inputs.release_version || 'kaynak sürümü' }} · yayın
 
 on:
@@ -470,7 +470,7 @@ jobs:
           retention-days: 7
 
   build-macos-pkg:
-    name: Intel + Apple Silicon universal macOS PKG
+    name: Intel + Apple Silicon universal macOS PKG + DMG
     needs: [build-macos-app]
     runs-on: macos-15
     timeout-minutes: 35
@@ -542,6 +542,15 @@ jobs:
           test "$(wc -c < "release-assets/$NAME")" -gt 1000000
           echo "macOS universal PKG SHA-256: $HASH"
 
+          DMG_NAME="Stagepulse-Ses-Merkezi-macOS-$RELEASE_VERSION.dmg"
+          DMG_SOURCE="source/windows/dist/$DMG_NAME"
+          test -s "$DMG_SOURCE"
+          cp "$DMG_SOURCE" "release-assets/$DMG_NAME"
+          DMG_HASH="$(shasum -a 256 "release-assets/$DMG_NAME" | awk '{print $1}')"
+          printf '%s  %s\n' "$DMG_HASH" "$DMG_NAME" > "release-assets/$DMG_NAME.sha256"
+          test "$(wc -c < "release-assets/$DMG_NAME")" -gt 1000000
+          echo "macOS universal DMG SHA-256: $DMG_HASH"
+
       - name: macOS universal dağıtım dosyalarını sakla
         uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02 # v4.6.2
         with:
@@ -551,7 +560,7 @@ jobs:
           retention-days: 7
 
   publish:
-    name: Beş paketi doğrula ve ilgili kanalda yayımla
+    name: Altı paketi doğrula ve ilgili kanalda yayımla
     needs: [build-windows, build-android, build-macos-pkg]
     runs-on: ubuntu-latest
     env:
@@ -609,6 +618,7 @@ jobs:
             "Stagepulse-Ses-Merkezi-Android-$RELEASE_VERSION.apk"
             "Stagepulse-Ses-Merkezi-Android-$RELEASE_VERSION.aab"
             "Stagepulse-Ses-Merkezi-macOS-$RELEASE_VERSION.pkg"
+            "Stagepulse-Ses-Merkezi-macOS-$RELEASE_VERSION.dmg"
           )
           for file in "${files[@]}"; do
             (cd release-assets && sha256sum -c "$file.sha256")
@@ -634,6 +644,7 @@ jobs:
             "android":f"Stagepulse-Ses-Merkezi-Android-{version}.apk",
             "android_aab":f"Stagepulse-Ses-Merkezi-Android-{version}.aab",
             "macos":f"Stagepulse-Ses-Merkezi-macOS-{version}.pkg",
+            "macos_dmg":f"Stagepulse-Ses-Merkezi-macOS-{version}.dmg",
           }
           items={}
           for key,name in specs.items():
@@ -713,7 +724,7 @@ jobs:
           release_title="Stagepulse Ses Merkezi $RELEASE_VERSION"
           release_body="Stagepulse Ses Merkezi $RELEASE_VERSION kararlı sürümüdür.
 
-          Windows kurulum EXE, Microsoft Store gönderimine hazır MSIX, Android APK/AAB ve Intel + Apple Silicon universal macOS PKG birlikte yayımlandı. Paketlerin SHA-256 özetleri doğrulandı. macOS PKG bu sürümde Developer ID ile imzalanmamış ve notarize edilmemiştir."
+          Windows kurulum EXE, Microsoft Store gönderimine hazır MSIX, Android APK/AAB ve Intel + Apple Silicon universal macOS PKG/DMG birlikte yayımlandı. Paketlerin SHA-256 özetleri doğrulandı. macOS PKG Developer ID ile imzalanmamış ve notarize edilmemiştir; DMG bu PKG'yi içerir."
           # Önce aynı etiketli taslağı bul; yoksa tek bir taslak oluştur.
           release_id="$(gh api --paginate "repos/$GITHUB_REPOSITORY/releases?per_page=100" \
             --jq ".[] | select(.tag_name == \"$tag\") | .id" | head -n 1 || true)"
@@ -742,7 +753,7 @@ jobs:
           # Eski varlıkları aynı adlarla güvenli biçimde yenile.
           mapfile -t release_files < <(find release-assets -maxdepth 1 -type f -print | sort)
           release_files+=("latest.json")
-          expected_count=11
+          expected_count=13
           if [[ ${#release_files[@]} -ne $expected_count ]]; then
             echo "::error::Dağıtım dosyası sayısı beklenen $expected_count değil."
             printf 'Bulunan dosyalar: %s\n' "${release_files[@]}"
@@ -777,6 +788,8 @@ jobs:
             "Stagepulse-Ses-Merkezi-Store-$RELEASE_VERSION.msix.sha256"
             "Stagepulse-Ses-Merkezi-macOS-$RELEASE_VERSION.pkg"
             "Stagepulse-Ses-Merkezi-macOS-$RELEASE_VERSION.pkg.sha256"
+            "Stagepulse-Ses-Merkezi-macOS-$RELEASE_VERSION.dmg"
+            "Stagepulse-Ses-Merkezi-macOS-$RELEASE_VERSION.dmg.sha256"
             "latest.json"
           )
           for required in "${required_files[@]}"; do
@@ -811,7 +824,7 @@ jobs:
               raise SystemExit("Yayımlanacak manifest sürümü veya yayın durumu geçersiz.")
           if candidate.get("channel") != "stable" or candidate.get("prerelease") is not False:
               raise SystemExit("Manifest yalnızca kararlı kanal olarak yayımlanabilir.")
-          for key in ("windows", "android", "android_aab", "macos"):
+          for key in ("windows", "android", "android_aab", "macos", "macos_dmg"):
               item = candidate.get(key)
               if not isinstance(item, dict) or not re.fullmatch(r"[a-f0-9]{64}", str(item.get("sha256", ""))):
                   raise SystemExit(f"{key} dağıtım kaydı veya SHA-256 eksik.")
@@ -861,7 +874,7 @@ jobs:
               raise SystemExit("Canlı güncelleme manifesti yayınlanan sürümün gerisinde.")
           if parts(data.get("version", "0")) > parts(sys.argv[2]):
               print("Daha yeni sürüm zaten yayımlı:", data["version"])
-          for key in ("windows", "android", "android_aab", "store_msix", "macos"):
+          for key in ("windows", "android", "android_aab", "store_msix", "macos", "macos_dmg"):
               item = data.get(key)
               if not isinstance(item, dict) or not re.fullmatch(r"[a-f0-9]{64}", str(item.get("sha256", ""))):
                   raise SystemExit(f"Canlı {key} manifest kaydı veya SHA-256 geçersiz.")
