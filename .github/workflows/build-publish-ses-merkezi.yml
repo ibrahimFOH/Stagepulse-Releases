@@ -709,7 +709,7 @@ jobs:
             test -s "$migration"
           done
           supabase link --project-ref itasctyjzyewcykozuex --password "$SUPABASE_DB_PASSWORD"
-          supabase db push --linked
+          supabase db push --linked --yes
 
       - name: Windows masaüstü ve lisans Edge Function'larını dağıt
         working-directory: updater-source/windows
@@ -724,7 +724,9 @@ jobs:
           }
           test -s supabase/config.toml
           test -s supabase/functions/ses-merkezi-desktop/index.ts
+          test -s supabase/functions/ses-merkezi-desktop/../_shared/owner_policy.ts
           test -s supabase/functions/license-core/index.ts
+          test -s supabase/functions/license-core/../_shared/owner_policy.ts
           test -s supabase/functions/ses-merkezi-updates/index.ts
           grep -q 'type Platform = "windows" | "macos" | "android"' supabase/functions/ses-merkezi-updates/index.ts
           grep -q 'platform === "macos"' supabase/functions/license-core/index.ts
@@ -756,6 +758,7 @@ jobs:
           test -s supabase/functions/sesm-education-admin/index.ts
           test -s supabase/functions/_shared/pdf_path.ts
           grep -q 'platform=.*macos' supabase/functions/sesm-education-admin/index.ts
+          grep -q 'verify_jwt = false' supabase/config.toml
           supabase functions deploy sesm-education-admin \
             --project-ref itasctyjzyewcykozuex \
             --no-verify-jwt \
