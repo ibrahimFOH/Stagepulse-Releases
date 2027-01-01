@@ -684,7 +684,34 @@ jobs:
           npm install --global supabase@2.81.3
           supabase --version
 
-      - name: Windows, Android ve macOS updater fonksiyonunu dağıt
+      - name: 4.1.9 üretim veritabanı migration'larını sırayla uygula
+        working-directory: updater-source
+        shell: bash
+        env:
+          SUPABASE_ACCESS_TOKEN: ${{ secrets.SUPABASE_ACCESS_TOKEN }}
+          SUPABASE_DB_PASSWORD: ${{ secrets.SUPABASE_DB_PASSWORD }}
+        run: |
+          set -euo pipefail
+          test -n "${SUPABASE_ACCESS_TOKEN:-}" || {
+            echo "::error::SUPABASE_ACCESS_TOKEN secret eksik; üretim backend'i dağıtılamaz."
+            exit 1
+          }
+          test -n "${SUPABASE_DB_PASSWORD:-}" || {
+            echo "::error::SUPABASE_DB_PASSWORD GitHub Actions secret eksik. Üretim migration'ları uygulanmadan 4.1.9 kararlı yayını durduruldu."
+            exit 1
+          }
+          test -s supabase/config.toml
+          for migration in \
+            supabase/migrations/20261126190000_sesm_security_activation_payment_hardening.sql \
+            supabase/migrations/20261126190500_sesm_owner_application_actor_binding.sql \
+            supabase/migrations/20261221180000_sesm_progress_academy_46_modules.sql \
+            supabase/migrations/20261225121500_sesm_macos_platform_support.sql; do
+            test -s "$migration"
+          done
+          supabase link --project-ref itasctyjzyewcykozuex --password "$SUPABASE_DB_PASSWORD"
+          supabase db push --linked
+
+      - name: Windows masaüstü ve lisans Edge Function'larını dağıt
         working-directory: updater-source/windows
         shell: bash
         env:
@@ -692,15 +719,44 @@ jobs:
         run: |
           set -euo pipefail
           test -n "${SUPABASE_ACCESS_TOKEN:-}" || {
-            echo "::error::SUPABASE_ACCESS_TOKEN secret eksik; updater fonksiyonu güncellenmeden Release yayımlanamaz."
+            echo "::error::SUPABASE_ACCESS_TOKEN secret eksik; masaüstü ve lisans backend'i dağıtılamaz."
             exit 1
           }
           test -s supabase/config.toml
+          test -s supabase/functions/ses-merkezi-desktop/index.ts
+          test -s supabase/functions/license-core/index.ts
           test -s supabase/functions/ses-merkezi-updates/index.ts
-          grep -q '[functions.ses-merkezi-updates]' supabase/config.toml
-          grep -q 'verify_jwt = false' supabase/config.toml
           grep -q 'type Platform = "windows" | "macos" | "android"' supabase/functions/ses-merkezi-updates/index.ts
+          grep -q 'platform === "macos"' supabase/functions/license-core/index.ts
+          grep -q '"windows", "macos"' supabase/functions/ses-merkezi-desktop/index.ts
+          supabase functions deploy ses-merkezi-desktop \
+            --project-ref itasctyjzyewcykozuex \
+            --no-verify-jwt \
+            --use-api
+          supabase functions deploy license-core \
+            --project-ref itasctyjzyewcykozuex \
+            --use-api
           supabase functions deploy ses-merkezi-updates \
+            --project-ref itasctyjzyewcykozuex \
+            --no-verify-jwt \
+            --use-api
+
+      - name: macOS eğitim belge backend'ini dağıt
+        working-directory: updater-source
+        shell: bash
+        env:
+          SUPABASE_ACCESS_TOKEN: ${{ secrets.SUPABASE_ACCESS_TOKEN }}
+        run: |
+          set -euo pipefail
+          test -n "${SUPABASE_ACCESS_TOKEN:-}" || {
+            echo "::error::SUPABASE_ACCESS_TOKEN secret eksik; eğitim belge backend'i dağıtılamaz."
+            exit 1
+          }
+          test -s supabase/config.toml
+          test -s supabase/functions/sesm-education-admin/index.ts
+          test -s supabase/functions/_shared/pdf_path.ts
+          grep -q 'platform=.*macos' supabase/functions/sesm-education-admin/index.ts
+          supabase functions deploy sesm-education-admin \
             --project-ref itasctyjzyewcykozuex \
             --no-verify-jwt \
             --use-api
