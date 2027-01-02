@@ -1,37 +1,47 @@
 {
   "ok": true,
   "published": true,
-  "version": "4.1.8",
-  "versionName": "4.1.8",
-  "versionCode": 40108,
+  "version": "4.2.0",
+  "versionName": "4.2.0",
+  "versionCode": 40200,
   "windows": {
-    "url": "https://github.com/ibrahimFOH/Stagepulse-Releases/releases/download/v4.1.8/Stagepulse-Ses-Merkezi-Windows-4.1.8.exe",
-    "sha256": "bc2b4365ae5908450a260835e232de84514561b87509238c072f0bd385951a0f",
-    "filename": "Stagepulse-Ses-Merkezi-Windows-4.1.8.exe"
+    "url": "https://github.com/ibrahimFOH/Stagepulse-Releases/releases/download/v4.2.0/Stagepulse-Ses-Merkezi-Windows-4.2.0.exe",
+    "sha256": "1aca11e0cf14fab6ba84b346cff7a36d7c1662a4254b39f5c4200876ac354ef1",
+    "filename": "Stagepulse-Ses-Merkezi-Windows-4.2.0.exe"
   },
   "android": {
-    "url": "https://github.com/ibrahimFOH/Stagepulse-Releases/releases/download/v4.1.8/Stagepulse-Ses-Merkezi-Android-4.1.8.apk",
-    "sha256": "8eb4d5d1c4e7b0a561bca035bcdd976b0fa158521eff6e099931022a5837e317",
-    "filename": "Stagepulse-Ses-Merkezi-Android-4.1.8.apk"
+    "url": "https://github.com/ibrahimFOH/Stagepulse-Releases/releases/download/v4.2.0/Stagepulse-Ses-Merkezi-Android-4.2.0.apk",
+    "sha256": "8ed80e4fc23b1a20aa7c510bb0c6ebf24224a6f938b71a76e13e5dc557aa8a71",
+    "filename": "Stagepulse-Ses-Merkezi-Android-4.2.0.apk"
   },
   "android_aab": {
-    "url": "https://github.com/ibrahimFOH/Stagepulse-Releases/releases/download/v4.1.8/Stagepulse-Ses-Merkezi-Android-4.1.8.aab",
-    "sha256": "37110fc3ae127781ccb326046b6d9ef1446706eb836302c66069e019367b6b2a",
-    "filename": "Stagepulse-Ses-Merkezi-Android-4.1.8.aab"
+    "url": "https://github.com/ibrahimFOH/Stagepulse-Releases/releases/download/v4.2.0/Stagepulse-Ses-Merkezi-Android-4.2.0.aab",
+    "sha256": "b04c795aa6224aa1af29d359705a918b34ade2c6ade821246aabe003a341df46",
+    "filename": "Stagepulse-Ses-Merkezi-Android-4.2.0.aab"
+  },
+  "macos": {
+    "url": "https://github.com/ibrahimFOH/Stagepulse-Releases/releases/download/v4.2.0/Stagepulse-Ses-Merkezi-macOS-4.2.0.pkg",
+    "sha256": "fd846623b71a8c6958a42882fde6007bd0d2a242d29bb0d9218341fd51f6ddfd",
+    "filename": "Stagepulse-Ses-Merkezi-macOS-4.2.0.pkg"
+  },
+  "macos_dmg": {
+    "url": "https://github.com/ibrahimFOH/Stagepulse-Releases/releases/download/v4.2.0/Stagepulse-Ses-Merkezi-macOS-4.2.0.dmg",
+    "sha256": "95e4e0564d8519925cd0613d71a33fe4742aa0c53c52d9e917a85015c0fdc701",
+    "filename": "Stagepulse-Ses-Merkezi-macOS-4.2.0.dmg"
   },
   "store_msix": {
-    "url": "https://github.com/ibrahimFOH/Stagepulse-Releases/releases/download/v4.1.8/Stagepulse-Ses-Merkezi-Store-4.1.8.msix",
-    "sha256": "d0a2418b14f486590574ec8b36d5a3c44dbb07a9d12056d4a3de459a8540a66c",
-    "filename": "Stagepulse-Ses-Merkezi-Store-4.1.8.msix",
+    "url": "https://github.com/ibrahimFOH/Stagepulse-Releases/releases/download/v4.2.0/Stagepulse-Ses-Merkezi-Store-4.2.0.msix",
+    "sha256": "46bc36fe334b4f40e746e9850dd4292d0fe95551e321cd7275762d6820207eeb",
+    "filename": "Stagepulse-Ses-Merkezi-Store-4.2.0.msix",
     "signing": "microsoft-store"
   },
-  "url": "https://github.com/ibrahimFOH/Stagepulse-Releases/releases/download/v4.1.8/Stagepulse-Ses-Merkezi-Windows-4.1.8.exe",
-  "sha256": "bc2b4365ae5908450a260835e232de84514561b87509238c072f0bd385951a0f",
-  "filename": "Stagepulse-Ses-Merkezi-Windows-4.1.8.exe",
-  "apkUrl": "https://github.com/ibrahimFOH/Stagepulse-Releases/releases/download/v4.1.8/Stagepulse-Ses-Merkezi-Android-4.1.8.apk",
-  "apkSha256": "8eb4d5d1c4e7b0a561bca035bcdd976b0fa158521eff6e099931022a5837e317",
-  "notes": "Stagepulse Ses Merkezi 4.1.8 kararlı sürümü.",
+  "url": "https://github.com/ibrahimFOH/Stagepulse-Releases/releases/download/v4.2.0/Stagepulse-Ses-Merkezi-Windows-4.2.0.exe",
+  "sha256": "1aca11e0cf14fab6ba84b346cff7a36d7c1662a4254b39f5c4200876ac354ef1",
+  "filename": "Stagepulse-Ses-Merkezi-Windows-4.2.0.exe",
+  "apkUrl": "https://github.com/ibrahimFOH/Stagepulse-Releases/releases/download/v4.2.0/Stagepulse-Ses-Merkezi-Android-4.2.0.apk",
+  "apkSha256": "8ed80e4fc23b1a20aa7c510bb0c6ebf24224a6f938b71a76e13e5dc557aa8a71",
+  "notes": "Stagepulse Ses Merkezi 4.2.0 kararlı sürümü.",
   "channel": "stable",
   "prerelease": false,
-  "release_url": "https://github.com/ibrahimFOH/Stagepulse-Releases/releases/tag/v4.1.8"
+  "release_url": "https://github.com/ibrahimFOH/Stagepulse-Releases/releases/tag/v4.2.0"
 }
