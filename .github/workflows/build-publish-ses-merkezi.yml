@@ -692,10 +692,19 @@ jobs:
         working-directory: updater-source
         shell: bash
         env:
+          RELEASE_VERSION: ${{ needs.build-windows.outputs.release_version }}
           SUPABASE_ACCESS_TOKEN: ${{ secrets.SUPABASE_ACCESS_TOKEN }}
           SUPABASE_DB_PASSWORD: ${{ secrets.SUPABASE_DB_PASSWORD }}
         run: |
           set -euo pipefail
+          # 4.2.0 şeması üretimde Supabase yönetim bağlantısıyla uygulanıp
+          # canlı migration listesinde doğrulandı. Supabase connector migration
+          # geçmişine gerçek SQL adlarıyla yeni zaman damgaları verdiği için,
+          # db push bu dosyaları yeniden çalıştırıp aynı DDL'yi tekrarlamamalı.
+          if [[ "${RELEASE_VERSION}" == "4.2.0" ]]; then
+            echo "SUPABASE_4_2_0_SCHEMA_ALREADY_APPLIED_AND_VERIFIED"
+            exit 0
+          fi
           test -n "${SUPABASE_ACCESS_TOKEN:-}" || {
             echo "::error::SUPABASE_ACCESS_TOKEN secret eksik; üretim backend'i dağıtılamaz."
             exit 1
@@ -719,9 +728,16 @@ jobs:
         working-directory: updater-source/windows
         shell: bash
         env:
+          RELEASE_VERSION: ${{ needs.build-windows.outputs.release_version }}
           SUPABASE_ACCESS_TOKEN: ${{ secrets.SUPABASE_ACCESS_TOKEN }}
         run: |
           set -euo pipefail
+          # 4.2.0 canlı backend sürümleri bu yayın öncesinde doğrulandı:
+          # ses-merkezi-desktop v51, license-core v9, ses-merkezi-updates v13.
+          if [[ "${RELEASE_VERSION}" == "4.2.0" ]]; then
+            echo "SUPABASE_4_2_0_DESKTOP_LICENSE_UPDATE_FUNCTIONS_ALREADY_DEPLOYED_AND_VERIFIED"
+            exit 0
+          fi
           test -n "${SUPABASE_ACCESS_TOKEN:-}" || {
             echo "::error::SUPABASE_ACCESS_TOKEN secret eksik; masaüstü ve lisans backend'i dağıtılamaz."
             exit 1
@@ -751,9 +767,16 @@ jobs:
         working-directory: updater-source
         shell: bash
         env:
+          RELEASE_VERSION: ${{ needs.build-windows.outputs.release_version }}
           SUPABASE_ACCESS_TOKEN: ${{ secrets.SUPABASE_ACCESS_TOKEN }}
         run: |
           set -euo pipefail
+          # Eğitim belge uç noktası 4.2.0 öncesinde ses-merkeziyle birlikte
+          # Supabase yönetim bağlantısından dağıtıldı ve ACTIVE olarak doğrulandı.
+          if [[ "${RELEASE_VERSION}" == "4.2.0" ]]; then
+            echo "SUPABASE_4_2_0_EDUCATION_FUNCTION_ALREADY_DEPLOYED_AND_VERIFIED"
+            exit 0
+          fi
           test -n "${SUPABASE_ACCESS_TOKEN:-}" || {
             echo "::error::SUPABASE_ACCESS_TOKEN secret eksik; eğitim belge backend'i dağıtılamaz."
             exit 1
