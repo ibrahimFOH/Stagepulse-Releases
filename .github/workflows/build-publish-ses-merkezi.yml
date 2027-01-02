@@ -678,10 +678,14 @@ jobs:
           PY
 
       - name: Supabase CLI kur
+        uses: supabase/setup-cli@45a513f8c64c0bc8e0e3dfe572b5c95be85f6359 # v3.0.1
+        with:
+          version: 2.81.3
+
+      - name: Supabase CLI sürümünü doğrula
         shell: bash
         run: |
           set -euo pipefail
-          npm install --global supabase@2.81.3
           supabase --version
 
       - name: 4.2.0 üretim veritabanı migration'larını sırayla uygula
