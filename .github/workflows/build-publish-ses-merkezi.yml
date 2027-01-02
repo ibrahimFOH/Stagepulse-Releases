@@ -684,7 +684,7 @@ jobs:
           npm install --global supabase@2.81.3
           supabase --version
 
-      - name: 4.1.9 üretim veritabanı migration'larını sırayla uygula
+      - name: 4.2.0 üretim veritabanı migration'larını sırayla uygula
         working-directory: updater-source
         shell: bash
         env:
@@ -697,7 +697,7 @@ jobs:
             exit 1
           }
           test -n "${SUPABASE_DB_PASSWORD:-}" || {
-            echo "::error::SUPABASE_DB_PASSWORD GitHub Actions secret eksik. Üretim migration'ları uygulanmadan 4.1.9 kararlı yayını durduruldu."
+            echo "::error::SUPABASE_DB_PASSWORD GitHub Actions secret eksik. Üretim migration'ları uygulanmadan 4.2.0 kararlı yayını durduruldu."
             exit 1
           }
           test -s supabase/config.toml
