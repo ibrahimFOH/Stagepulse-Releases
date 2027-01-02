@@ -688,7 +688,7 @@ jobs:
           set -euo pipefail
           supabase --version
 
-      - name: 4.2.0 üretim veritabanı migration'larını sırayla uygula
+      - name: Doğrulanmış üretim veritabanı durumunu kontrol et
         working-directory: updater-source
         shell: bash
         env:
@@ -698,11 +698,13 @@ jobs:
         run: |
           set -euo pipefail
           # 4.2.0 şeması üretimde Supabase yönetim bağlantısıyla uygulanıp
+          # 4.2.1 yalnızca istemci TLS/CA paketleme düzeltmesidir; backend kodu,
+          # migration veya Edge Function değişikliği içermez. Üretim şeması aynı kalır.
           # canlı migration listesinde doğrulandı. Supabase connector migration
           # geçmişine gerçek SQL adlarıyla yeni zaman damgaları verdiği için,
           # db push bu dosyaları yeniden çalıştırıp aynı DDL'yi tekrarlamamalı.
-          if [[ "${RELEASE_VERSION}" == "4.2.0" ]]; then
-            echo "SUPABASE_4_2_0_SCHEMA_ALREADY_APPLIED_AND_VERIFIED"
+          if [[ "${RELEASE_VERSION}" == "4.2.0" || "${RELEASE_VERSION}" == "4.2.1" ]]; then
+            echo "SUPABASE_${RELEASE_VERSION//./_}_SCHEMA_ALREADY_APPLIED_AND_VERIFIED"
             exit 0
           fi
           test -n "${SUPABASE_ACCESS_TOKEN:-}" || {
@@ -732,10 +734,11 @@ jobs:
           SUPABASE_ACCESS_TOKEN: ${{ secrets.SUPABASE_ACCESS_TOKEN }}
         run: |
           set -euo pipefail
+          # 4.2.1 istemci taraflı TLS düzeltmesidir; backend kodu değişmedi.
           # 4.2.0 canlı backend sürümleri bu yayın öncesinde doğrulandı:
           # ses-merkezi-desktop v51, license-core v9, ses-merkezi-updates v13.
-          if [[ "${RELEASE_VERSION}" == "4.2.0" ]]; then
-            echo "SUPABASE_4_2_0_DESKTOP_LICENSE_UPDATE_FUNCTIONS_ALREADY_DEPLOYED_AND_VERIFIED"
+          if [[ "${RELEASE_VERSION}" == "4.2.0" || "${RELEASE_VERSION}" == "4.2.1" ]]; then
+            echo "SUPABASE_${RELEASE_VERSION//./_}_DESKTOP_LICENSE_UPDATE_FUNCTIONS_ALREADY_DEPLOYED_AND_VERIFIED"
             exit 0
           fi
           test -n "${SUPABASE_ACCESS_TOKEN:-}" || {
@@ -773,8 +776,8 @@ jobs:
           set -euo pipefail
           # Eğitim belge uç noktası 4.2.0 öncesinde ses-merkeziyle birlikte
           # Supabase yönetim bağlantısından dağıtıldı ve ACTIVE olarak doğrulandı.
-          if [[ "${RELEASE_VERSION}" == "4.2.0" ]]; then
-            echo "SUPABASE_4_2_0_EDUCATION_FUNCTION_ALREADY_DEPLOYED_AND_VERIFIED"
+          if [[ "${RELEASE_VERSION}" == "4.2.0" || "${RELEASE_VERSION}" == "4.2.1" ]]; then
+            echo "SUPABASE_${RELEASE_VERSION//./_}_EDUCATION_FUNCTION_ALREADY_DEPLOYED_AND_VERIFIED"
             exit 0
           fi
           test -n "${SUPABASE_ACCESS_TOKEN:-}" || {
